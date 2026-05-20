@@ -14,11 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun Pantalla3Screen(userId: String, navigateBack: () -> Unit) {
+fun GameScreen(navigateBack: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Pantalla 3: $userId", style = MaterialTheme.typography.headlineMedium)
+        Text("Game", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(24.dp))
         Button(onClick = navigateBack) { Text("Volver") }
     }

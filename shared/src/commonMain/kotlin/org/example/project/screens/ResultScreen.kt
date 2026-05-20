@@ -14,13 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun Pantalla1Screen(navigateTo2: () -> Unit, navigateTo3: () -> Unit) {
+fun ResultScreen(userId: String, navigateBack: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center) {
-        Text("Pantalla 1", style = MaterialTheme.typography.headlineMedium)
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text("Result: $userId", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(24.dp))
-        Button(onClick = navigateTo2) { Text("Ir a Pantalla2") }
-        Spacer(Modifier.height(8.dp))
-        Button(onClick = navigateTo3) { Text("Ir a Pantalla3") }
+        Button(onClick = navigateBack) { Text("Volver") }
     }
 }

@@ -50,6 +50,7 @@ kotlin {
     sourceSets {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
+            implementation(libs.firebase.database.ktx)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -62,6 +63,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.jetbrains.navigation3.ui)
             implementation(libs.kotlinx.serialization.core)
+            implementation(libs.napier)
 
         }
         commonTest.dependencies {

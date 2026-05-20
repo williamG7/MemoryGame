@@ -8,9 +8,9 @@ import kotlinx.serialization.modules.polymorphic
 val navConfig = SavedStateConfiguration {
     serializersModule = SerializersModule {
         polymorphic(NavKey::class) {
-            subclass(Route.Pantalla1::class, Route.Pantalla1.serializer())
-            subclass(Route.Pantalla2::class, Route.Pantalla2.serializer())
-            subclass(Route.Pantalla3::class, Route.Pantalla3.serializer())
+            subclass(Route.Home::class, Route.Home.serializer())
+            subclass(Route.Game::class, Route.Game.serializer())
+            subclass(Route.Result::class, Route.Result.serializer())
         }
     }
 }

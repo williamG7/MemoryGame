@@ -1,5 +1,7 @@
 package org.example.project
 
+import io.github.aakira.napier.DebugAntilog
+import io.github.aakira.napier.Napier
 import web.navigator.navigator
 
 class JsPlatform: Platform {
@@ -11,4 +13,8 @@ class JsPlatform: Platform {
             ?: "Unknown"
 }
 
-actual fun getPlatform(): Platform = JsPlatform()
+// actual fun getPlatform(): Platform = JsPlatform()
+
+actual fun initLogger() {
+    Napier.base(DebugAntilog())
+}
