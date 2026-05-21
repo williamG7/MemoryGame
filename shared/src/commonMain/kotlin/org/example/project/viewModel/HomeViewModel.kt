@@ -5,19 +5,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 
-class HomeViewModel: ViewModel() {
-    var showMessage by mutableStateOf(false)
+class HomeViewModel : ViewModel() {
+    var dificultad by mutableStateOf("Facil")
         private set
 
-    fun modifyShowMessage(){
-        showMessage = !showMessage
+    var tematica by mutableStateOf("Pokemon")
+        private set
+
+    fun cambiarDificultad(nueva: String) {
+        dificultad = nueva
     }
 
-    fun dificultadSeleccionada() {
-
-    }
-
-    fun cambiarDificultad(nuevaDificultad: String) {
-
+    fun cambiarTematica(nueva: String) {
+        tematica = nueva
     }
 }

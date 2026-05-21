@@ -1,6 +1,5 @@
 package org.example.project.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,49 +35,52 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.project.viewModel.HomeViewModel
 
 @Composable
-fun HomeScreen(navigateToGame: (String) -> Unit) {
+fun HomeScreen(navigateToGame: () -> Unit) {
     val vm: HomeViewModel = viewModel { HomeViewModel() }
-    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-
-        Text(text = "Memory Game",
+        Text(
+            text = "Memory Game",
             fontSize = 40.sp,
-            fontWeight = FontWeight.Bold)
+            fontWeight = FontWeight.Bold
+        )
 
         Spacer(Modifier.height(24.dp))
 
-        // dropdown de dificultad
         MyDropdownMenu(
-            opciones = listOf("Facil", "Normal", "Dificil"), // Le pasamos la lista de dificultad
-            seleccionActual = vm.dificultadSeleccionada().toString(),
-            onSeleccionCambiada = { nuevaDificultad ->
-                vm.cambiarDificultad(nuevaDificultad)
-            }
+            opciones = listOf("Facil", "Normal", "Dificil"),
+            seleccionActual = vm.dificultad,
+            onSeleccionCambiada = { vm.cambiarDificultad(it) }
         )
 
+        Spacer(Modifier.height(16.dp))
 
+        MyDropdownMenu(
+            opciones = listOf("Pokemon", "DragonBall", "RickAndMorty"),
+            seleccionActual = vm.tematica,
+            onSeleccionCambiada = { vm.cambiarTematica(it) }
+        )
 
-        Button(onClick = { vm.modifyShowMessage() }) {
-            Text("Show message!")
-        }
-        AnimatedVisibility(vm.showMessage) {
-            Text("Hello World!", fontSize = 32.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(32.dp))
+
+        Button(onClick = navigateToGame) {
+            Text("Jugar")
         }
     }
 }
-
 
 @Composable
 fun MyDropdownMenu(
     opciones: List<String>,
     seleccionActual: String,
     onSeleccionCambiada: (String) -> Unit
-){
+) {
     var expanded by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.padding(horizontal = 20.dp)) {
-
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -87,7 +89,7 @@ fun MyDropdownMenu(
             OutlinedTextField(
                 value = seleccionActual,
                 onValueChange = { },
-                enabled = false, // Lo mantenemos deshabilitado para que funcione como botón
+                enabled = false,
                 readOnly = true,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -109,9 +111,8 @@ fun MyDropdownMenu(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier.fillMaxWidth(0.7f).background(Color.White) // Le damos fondo blanco al menú desplegable
+            modifier = Modifier.fillMaxWidth(0.7f).background(Color.White)
         ) {
-            // Recorremos la lista que nos pasen (ya sea dificultad o categoría)
             opciones.forEach { opcion ->
                 DropdownMenuItem(
                     text = {
@@ -124,11 +125,10 @@ fun MyDropdownMenu(
                     },
                     onClick = {
                         expanded = false
-                        onSeleccionCambiada(opcion) // Devolvemos el texto seleccionado
+                        onSeleccionCambiada(opcion)
                     }
                 )
             }
         }
     }
 }
-

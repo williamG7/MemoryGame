@@ -51,6 +51,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.firebase.database.ktx)
+            implementation("io.ktor:ktor-client-okhttp:3.1.3")
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -64,13 +65,29 @@ kotlin {
             implementation(libs.jetbrains.navigation3.ui)
             implementation(libs.kotlinx.serialization.core)
             implementation(libs.napier)
-
+            // supabase
+            implementation("io.github.jan-tennert.supabase:postgrest-kt:3.1.4")
+            implementation("io.ktor:ktor-client-core:3.1.3")
+            // ktor
+            implementation("io.ktor:ktor-client-core:2.3.11")
+            implementation("io.ktor:ktor-client-content-negotiation:2.3.11")
+            implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.11")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
+        jvmMain.dependencies {
+            implementation("io.ktor:ktor-client-okhttp:3.1.3")
+        }
+        iosMain.dependencies {
+            implementation("io.ktor:ktor-client-darwin:3.1.3")
+        }
         jsMain.dependencies {
             implementation(libs.wrappers.browser)
+            implementation("io.ktor:ktor-client-js:3.1.3")
+        }
+        wasmJsMain.dependencies {
+            implementation("io.ktor:ktor-client-js:3.1.3")
         }
     }
 }

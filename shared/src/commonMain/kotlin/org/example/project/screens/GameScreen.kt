@@ -15,7 +15,9 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun GameScreen(navigateBack: () -> Unit) {
-    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text("Game", style = MaterialTheme.typography.headlineMedium)

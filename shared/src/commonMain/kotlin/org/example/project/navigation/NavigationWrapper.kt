@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import org.example.project.screens.HomeScreen
 import org.example.project.screens.GameScreen
+import org.example.project.screens.HomeScreen
 import org.example.project.screens.ResultScreen
 
 @Composable
-fun NavigationWrapper(){
+fun NavigationWrapper() {
     val backStack = rememberNavBackStack(navConfig, Route.Home)
     NavDisplay(
         backStack = backStack,
@@ -17,16 +17,15 @@ fun NavigationWrapper(){
         entryProvider = entryProvider {
             entry<Route.Home> {
                 HomeScreen(
-                    navigateToGame = { backStack.add(Route.Game) },
+                    navigateToGame = { backStack.add(Route.Game) }
                 )
             }
             entry<Route.Game> {
                 GameScreen(navigateBack = { backStack.removeLastOrNull() })
             }
             entry<Route.Result> { key ->
-                ResultScreen(userId = key.userId, navigateBack = { backStack.removeLastOrNull() })
+                ResultScreen(username = key.username, navigateBack = { backStack.removeLastOrNull() })
             }
-
         }
     )
 }
