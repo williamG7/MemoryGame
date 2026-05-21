@@ -7,7 +7,7 @@ sealed class Route : NavKey {
     @Serializable
     data object Home : Route()
     @Serializable
-    data object Game : Route()
+    data class Game(val dificultad: String, val tematica: String) : Route()
     @Serializable
     data class Result(val username: String) : Route()
 }

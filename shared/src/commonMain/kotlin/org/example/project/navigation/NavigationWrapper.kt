@@ -17,11 +17,17 @@ fun NavigationWrapper() {
         entryProvider = entryProvider {
             entry<Route.Home> {
                 HomeScreen(
-                    navigateToGame = { backStack.add(Route.Game) }
+                    navigateToGame = { dificultad, tematica ->
+                        backStack.add(Route.Game(dificultad, tematica))
+                    }
                 )
             }
-            entry<Route.Game> {
-                GameScreen(navigateBack = { backStack.removeLastOrNull() })
+            entry<Route.Game> { key ->
+                GameScreen(
+                    dificultad = key.dificultad,
+                    tematica = key.tematica,
+                    navigateBack = { backStack.removeLastOrNull() }
+                )
             }
             entry<Route.Result> { key ->
                 ResultScreen(username = key.username, navigateBack = { backStack.removeLastOrNull() })

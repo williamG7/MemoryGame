@@ -35,7 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.project.viewModel.HomeViewModel
 
 @Composable
-fun HomeScreen(navigateToGame: () -> Unit) {
+fun HomeScreen(navigateToGame: (dificultad: String, tematica: String) -> Unit) {
     val vm: HomeViewModel = viewModel { HomeViewModel() }
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -66,7 +66,7 @@ fun HomeScreen(navigateToGame: () -> Unit) {
 
         Spacer(Modifier.height(32.dp))
 
-        Button(onClick = navigateToGame) {
+        Button(onClick = { navigateToGame(vm.dificultad, vm.tematica) }) {
             Text("Jugar")
         }
     }

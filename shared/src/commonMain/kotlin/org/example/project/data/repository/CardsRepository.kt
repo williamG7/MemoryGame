@@ -42,4 +42,11 @@ class CardsRepository {
             emptyList()
         }
     }
+
+    suspend fun getCardsByTematica(tematica: String): List<Carta> = when (tematica) {
+        "Pokemon"      -> getPokemonCards()
+        "DragonBall"   -> getDragonBallCards()
+        "RickAndMorty" -> getRickAndMortyCards()
+        else           -> emptyList()
+    }
 }
