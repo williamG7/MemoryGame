@@ -67,7 +67,6 @@ kotlin {
             implementation(libs.napier)
             // supabase
             implementation("io.github.jan-tennert.supabase:postgrest-kt:3.1.4")
-            // ktor (versión unificada compatible con supabase 3.x)
             implementation("io.ktor:ktor-client-core:3.1.3")
             implementation("io.ktor:ktor-client-content-negotiation:3.1.3")
             implementation("io.ktor:ktor-serialization-kotlinx-json:3.1.3")
