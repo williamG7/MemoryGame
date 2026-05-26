@@ -11,26 +11,49 @@ import org.example.project.screens.ResultScreen
 @Composable
 fun NavigationWrapper() {
     val backStack = rememberNavBackStack(navConfig, Route.Home)
+
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
         entryProvider = entryProvider {
+
             entry<Route.Home> {
                 HomeScreen(
-                    navigateToGame = { dificultad, tematica ->
-                        backStack.add(Route.Game(dificultad, tematica))
+                    navigateToGame = { dificultad, tematica, username ->
+                        backStack.add(Route.Game(dificultad, tematica, username))
                     }
                 )
             }
+
             entry<Route.Game> { key ->
                 GameScreen(
                     dificultad = key.dificultad,
                     tematica = key.tematica,
+                    username = key.username,
+                    navigateToResult = { puntuacion, tiempoRestante ->
+                        backStack.add(
+                            Route.Result(
+                                username = key.username,
+                                puntuacion = puntuacion,
+                                dificultad = key.dificultad,
+                                tematica = key.tematica,
+                                tiempoRestante = tiempoRestante
+                            )
+                        )
+                    },
                     navigateBack = { backStack.removeLastOrNull() }
                 )
             }
+
             entry<Route.Result> { key ->
-                ResultScreen(username = key.username, navigateBack = { backStack.removeLastOrNull() })
+                ResultScreen(
+                    username = key.username,
+                    puntuacion = key.puntuacion,
+                    dificultad = key.dificultad,
+                    tematica = key.tematica,
+                    tiempoRestante = key.tiempoRestante,
+                    navigateBack = { backStack.removeLastOrNull() }
+                )
             }
         }
     )

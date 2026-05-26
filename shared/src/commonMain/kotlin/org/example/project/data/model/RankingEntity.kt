@@ -10,5 +10,7 @@ data class RankingEntity(
     val dificultad: String,
     val tematica: String,
     @SerialName("tiempo_restante")
-    val tiempoRestante: Int
+    val tiempoRestante: Int,
+    @SerialName("created_at")
+    val createdAt: String? = null
 )

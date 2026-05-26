@@ -4,18 +4,19 @@ import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
 import org.example.project.data.model.RankingEntity
 import org.example.project.data.network.MySupabaseClient
+import org.example.project.domain.repository.RankingRepository
 
-class RankingRepository {
+class RankingRepositoryImpl : RankingRepository {
 
-    suspend fun guardarPuntuacion(ranking: RankingEntity) {
+    override suspend fun guardarPuntuacion(ranking: RankingEntity) {
         try {
             MySupabaseClient.instance.client.postgrest["topUsers"].insert(ranking)
         } catch (e: Exception) {
-            println("Error al guardar: ${e.message}")
+            println("Error al guardar puntuación: ${e.message}")
         }
     }
 
-    suspend fun obtenerTopPorDificultad(dificultad: String): List<RankingEntity> {
+    override suspend fun obtenerTopPorDificultad(dificultad: String): List<RankingEntity> {
         return try {
             MySupabaseClient.instance.client.postgrest["topUsers"]
                 .select {

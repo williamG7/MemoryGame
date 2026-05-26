@@ -8,12 +8,19 @@ import org.example.project.data.model.PokemonResponse
 import org.example.project.data.model.RickAndMortyResponse
 import org.example.project.data.network.myHttpClient
 import org.example.project.domain.model.Carta
+import org.example.project.domain.repository.CardsRepository
 
-class CardsRepository {
+class CardsRepositoryImpl : CardsRepository {
 
-    private val limit = 14
+    override suspend fun getCardsByTematica(tematica: String, limit: Int): List<Carta> =
+        when (tematica) {
+            "Pokemon"      -> getPokemonCards(limit)
+            "DragonBall"   -> getDragonBallCards(limit)
+            "RickAndMorty" -> getRickAndMortyCards(limit)
+            else           -> emptyList()
+        }
 
-    suspend fun getRickAndMortyCards(): List<Carta> {
+    private suspend fun getRickAndMortyCards(limit: Int): List<Carta> {
         return try {
             val response: RickAndMortyResponse =
                 myHttpClient.get("https://rickandmortyapi.com/api/character").body()
@@ -23,7 +30,7 @@ class CardsRepository {
         }
     }
 
-    suspend fun getDragonBallCards(): List<Carta> {
+    private suspend fun getDragonBallCards(limit: Int): List<Carta> {
         return try {
             val response: DragonBallResponse =
                 myHttpClient.get("https://dragonball-api.com/api/characters?limit=$limit").body()
@@ -33,7 +40,7 @@ class CardsRepository {
         }
     }
 
-    suspend fun getPokemonCards(): List<Carta> {
+    private suspend fun getPokemonCards(limit: Int): List<Carta> {
         return try {
             val response: PokemonResponse =
                 myHttpClient.get("https://pokeapi.co/api/v2/pokemon?limit=$limit").body()
@@ -41,12 +48,5 @@ class CardsRepository {
         } catch (e: Exception) {
             emptyList()
         }
-    }
-
-    suspend fun getCardsByTematica(tematica: String): List<Carta> = when (tematica) {
-        "Pokemon"      -> getPokemonCards()
-        "DragonBall"   -> getDragonBallCards()
-        "RickAndMorty" -> getRickAndMortyCards()
-        else           -> emptyList()
     }
 }

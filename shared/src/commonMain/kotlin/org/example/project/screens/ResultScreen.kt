@@ -14,14 +14,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ResultScreen(username: String, navigateBack: () -> Unit) {
+fun ResultScreen(
+    username: String,
+    puntuacion: Int,
+    dificultad: String,
+    tematica: String,
+    tiempoRestante: Int,
+    navigateBack: () -> Unit
+) {
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Resultado: $username", style = MaterialTheme.typography.headlineMedium)
+        Text("Resultado", style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(8.dp))
+        Text("Jugador: $username")
+        Text("Puntuación: $puntuacion")
+        Text("Dificultad: $dificultad")
+        Text("Temática: $tematica")
+        Text("Tiempo restante: ${tiempoRestante}s")
         Spacer(Modifier.height(24.dp))
-        Button(onClick = navigateBack) { Text("Volver") }
+        Button(onClick = navigateBack) { Text("Volver al inicio") }
     }
 }

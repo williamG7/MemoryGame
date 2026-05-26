@@ -13,10 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults.colors
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,10 +36,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.project.viewModel.HomeViewModel
 
 @Composable
-fun HomeScreen(navigateToGame: (dificultad: String, tematica: String) -> Unit) {
+fun HomeScreen(navigateToGame: (dificultad: String, tematica: String, username: String) -> Unit) {
     val vm: HomeViewModel = viewModel { HomeViewModel() }
+
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -48,9 +52,37 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String) -> Unit) {
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(32.dp))
 
+        // Campo nombre del jugador
+        OutlinedTextField(
+            value = vm.username,
+            onValueChange = { vm.cambiarUsername(it) },
+            label = { Text("Tu nombre") },
+            placeholder = { Text("Ej: William") },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.White, RoundedCornerShape(16.dp))
+                .border(3.dp, Color.Black, RoundedCornerShape(16.dp)),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent,
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent
+            ),
+            textStyle = TextStyle(
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                textAlign = TextAlign.Center
+            )
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        // Selector dificultad
         MyDropdownMenu(
+            label = "Dificultad",
             opciones = listOf("Facil", "Normal", "Dificil"),
             seleccionActual = vm.dificultad,
             onSeleccionCambiada = { vm.cambiarDificultad(it) }
@@ -58,7 +90,9 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String) -> Unit) {
 
         Spacer(Modifier.height(16.dp))
 
+        // Selector temática (API)
         MyDropdownMenu(
+            label = "Temática",
             opciones = listOf("Pokemon", "DragonBall", "RickAndMorty"),
             seleccionActual = vm.tematica,
             onSeleccionCambiada = { vm.cambiarTematica(it) }
@@ -66,21 +100,43 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String) -> Unit) {
 
         Spacer(Modifier.height(32.dp))
 
-        Button(onClick = { navigateToGame(vm.dificultad, vm.tematica) }) {
-            Text("Jugar")
+        Button(
+            onClick = { navigateToGame(vm.dificultad, vm.tematica, vm.username) },
+            enabled = vm.formularioValido(),
+            colors = ButtonDefaults.buttonColors(
+                disabledContainerColor = Color.Gray
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = "Jugar",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(vertical = 4.dp)
+            )
         }
     }
 }
 
 @Composable
 fun MyDropdownMenu(
+    label: String = "",
     opciones: List<String>,
     seleccionActual: String,
     onSeleccionCambiada: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        if (label.isNotEmpty()) {
+            Text(
+                text = label,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 14.sp,
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
+        }
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -95,7 +151,7 @@ fun MyDropdownMenu(
                     .fillMaxWidth()
                     .background(Color.White, RoundedCornerShape(16.dp))
                     .border(3.dp, Color.Black, RoundedCornerShape(16.dp)),
-                colors = colors(
+                colors = OutlinedTextFieldDefaults.colors(
                     disabledTextColor = Color.Blue,
                     disabledBorderColor = Color.Transparent,
                     disabledContainerColor = Color.Transparent
@@ -111,7 +167,9 @@ fun MyDropdownMenu(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier.fillMaxWidth(0.7f).background(Color.White)
+            modifier = Modifier
+                .fillMaxWidth(0.7f)
+                .background(Color.White)
         ) {
             opciones.forEach { opcion ->
                 DropdownMenuItem(
