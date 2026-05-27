@@ -24,7 +24,7 @@ class HomeViewModel : ViewModel() {
         dificultad = nueva
     }
 
-    fun cambiarTematica(nueva: String) {
+    fun cambiarTematica(nueva:  String) {
         tematica = nueva
     }
 
