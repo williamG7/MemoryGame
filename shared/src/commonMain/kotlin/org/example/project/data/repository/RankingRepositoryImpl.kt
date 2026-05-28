@@ -10,7 +10,30 @@ class RankingRepositoryImpl : RankingRepository {
 
     override suspend fun guardarPuntuacion(ranking: RankingEntity) {
         try {
-            MySupabaseClient.instance.client.postgrest["topUsers"].insert(ranking)
+            val client = MySupabaseClient.instance.client
+            val existing = client.postgrest["topUsers"]
+                .select {
+                    filter {
+                        eq("username", ranking.username)
+                        eq("dificultad", ranking.dificultad)
+                    }
+                    limit(1)
+                }.decodeList<RankingEntity>()
+
+            when {
+                existing.isEmpty() -> {
+                    client.postgrest["topUsers"].insert(ranking)
+                }
+                ranking.puntuacion > existing[0].puntuacion -> {
+                    client.postgrest["topUsers"].delete {
+                        filter {
+                            eq("username", ranking.username)
+                            eq("dificultad", ranking.dificultad)
+                        }
+                    }
+                    client.postgrest["topUsers"].insert(ranking)
+                }
+            }
         } catch (e: Exception) {
             println("Error al guardar puntuación: ${e.message}")
         }

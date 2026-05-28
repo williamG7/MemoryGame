@@ -14,7 +14,9 @@ fun NavigationWrapper() {
 
     NavDisplay(
         backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
+        onBack = {
+            if (backStack.lastOrNull() !is Route.Game) backStack.removeLastOrNull()
+        },
         entryProvider = entryProvider {
 
             entry<Route.Home> {
@@ -40,8 +42,7 @@ fun NavigationWrapper() {
                                 tiempoRestante = tiempoRestante
                             )
                         )
-                    },
-                    navigateBack = { backStack.removeLastOrNull() }
+                    }
                 )
             }
 
@@ -52,7 +53,9 @@ fun NavigationWrapper() {
                     dificultad = key.dificultad,
                     tematica = key.tematica,
                     tiempoRestante = key.tiempoRestante,
-                    navigateBack = { backStack.removeLastOrNull() }
+                    navigateBack = {
+                        while (backStack.size > 1) backStack.removeLastOrNull()
+                    }
                 )
             }
         }

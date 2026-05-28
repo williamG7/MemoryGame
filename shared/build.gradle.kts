@@ -50,7 +50,6 @@ kotlin {
     sourceSets {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
-            implementation(libs.firebase.database.ktx)
             implementation("io.ktor:ktor-client-okhttp:3.1.3")
         }
         commonMain.dependencies {

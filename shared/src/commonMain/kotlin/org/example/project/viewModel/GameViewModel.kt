@@ -54,6 +54,18 @@ class GameViewModel(
         viewModelScope.launch { cargarCartas() }
     }
 
+    fun reiniciar() {
+        timerJob?.cancel()
+        cartasVolteadasIds.clear()
+        bloquearFlip = false
+        cartas = emptyList()
+        tiempoRestante = tiempoInicial
+        parejasEncontradas = 0
+        juegoTerminado = false
+        isLoading = true
+        viewModelScope.launch { cargarCartas() }
+    }
+
     private suspend fun cargarCartas() {
         isLoading = true
         try {
@@ -128,7 +140,7 @@ class GameViewModel(
             "Dificil" -> 3
             else      -> 1
         }
-        return tiempoRestante * mult * 10
+        return (parejasEncontradas * 100 + tiempoRestante * 10) * mult
     }
 
     override fun onCleared() {
