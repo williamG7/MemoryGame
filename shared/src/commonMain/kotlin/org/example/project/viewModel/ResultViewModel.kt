@@ -56,6 +56,11 @@ class ResultViewModel(
             error = null
             try {
                 guardarPuntuacion(username, puntuacion, dificultad, tematica, tiempoRestante)
+            } catch (e: Exception) {
+                println("Error al guardar puntuación: ${e.message}")
+                // Continuamos para mostrar el ranking aunque no se haya podido guardar
+            }
+            try {
                 val facil = async { obtenerRanking("Facil") }
                 val normal = async { obtenerRanking("Normal") }
                 val dificil = async { obtenerRanking("Dificil") }
@@ -63,7 +68,7 @@ class ResultViewModel(
                 rankingNormal = normal.await()
                 rankingDificil = dificil.await()
             } catch (e: Exception) {
-                error = "Error al cargar el ranking"
+                error = "Error al cargar el ranking: ${e.message}"
             } finally {
                 cargando = false
             }

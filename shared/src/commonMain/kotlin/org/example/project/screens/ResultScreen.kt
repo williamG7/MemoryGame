@@ -7,24 +7,21 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,6 +31,7 @@ import org.example.project.data.model.RankingEntity
 import org.example.project.viewModel.ResultViewModel
 
 private val Blue      = Color(0xFF1D4ED8)
+private val BlueDark  = Color(0xFF1A3FA0)
 private val BlueSoft  = Color(0xFF3B82F6)
 private val BlueLight = Color(0xFFEFF6FF)
 private val Black     = Color(0xFF0F172A)
@@ -58,12 +56,14 @@ fun ResultScreen(
     tiempoRestante: Int,
     navigateBack: () -> Unit
 ) {
-    val vm: ResultViewModel = viewModel {
+    val vm: ResultViewModel = viewModel(
+        key = "${username}_${puntuacion}_${dificultad}_${tematica}_${tiempoRestante}"
+    ) {
         ResultViewModel(username, puntuacion, dificultad, tematica, tiempoRestante)
     }
-    val tabs        = listOf("Fácil", "Normal", "Difícil")
-    val coloresTab  = listOf(ColorFacil, ColorNormal, ColorDificil)
-    val colorDif    = when (dificultad) {
+    val tabs       = listOf("Fácil", "Normal", "Difícil")
+    val coloresTab = listOf(ColorFacil, ColorNormal, ColorDificil)
+    val colorDif   = when (dificultad) {
         "Facil"  -> ColorFacil
         "Normal" -> ColorNormal
         else     -> ColorDificil
@@ -74,12 +74,12 @@ fun ResultScreen(
             .fillMaxSize()
             .background(BgPage)
     ) {
-        // Barra azul superior
+        // Barra superior con gradiente
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Blue)
-                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .background(Brush.verticalGradient(listOf(BlueDark, Blue)))
+                .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -89,7 +89,7 @@ fun ResultScreen(
                     .background(White.copy(alpha = 0.15f), RoundedCornerShape(8.dp))
                     .padding(horizontal = 10.dp, vertical = 5.dp)
             ) {
-                Text("← Inicio", color = White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("Volver al inicio", color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
             Text(
                 text = "Rankings",
@@ -100,108 +100,104 @@ fun ResultScreen(
             )
         }
 
-        // Tarjeta tu partida
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp)
-                .background(White, RoundedCornerShape(16.dp))
-                .border(1.dp, Border, RoundedCornerShape(16.dp))
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Text(
-                text = "TU PARTIDA",
-                color = Gray,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.5.sp
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    // Avatar inicial
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .background(BlueLight, CircleShape)
-                            .border(2.dp, BlueSoft, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = username.take(1).uppercase(),
-                            color = Blue,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(text = username, color = Black, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            DifficultyCapsule(dificultad, colorDif)
-                            Text("·", color = Gray, fontSize = 12.sp)
-                            Text(text = tematica, color = Gray, fontSize = 12.sp)
-                        }
-                    }
-                }
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = "$puntuacion pts",
-                        color = colorDif,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 22.sp
-                    )
-                    Text(text = "${tiempoRestante}s restantes", color = Gray, fontSize = 11.sp)
-                }
-            }
-        }
-
-        // Tabs
+        // Tarjeta "Tu Partida" compacta
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(White)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .background(White, RoundedCornerShape(14.dp))
+                .border(1.dp, colorDif.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                .padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            tabs.forEachIndexed { index, titulo ->
-                val sel = vm.tabSeleccionado == index
-                Column(
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
                     modifier = Modifier
-                        .weight(1f)
-                        .clickable { vm.seleccionarTab(index) }
-                        .padding(vertical = 12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                        .size(36.dp)
+                        .background(BlueLight, CircleShape)
+                        .border(2.dp, BlueSoft, CircleShape),
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = titulo,
-                        color = if (sel) coloresTab[index] else Gray,
-                        fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
-                        fontSize = 13.sp
+                        text = username.take(1).uppercase(),
+                        color = Blue,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
                     )
-                    if (sel) {
-                        Box(
-                            modifier = Modifier
-                                .width(28.dp)
-                                .height(3.dp)
-                                .background(coloresTab[index], RoundedCornerShape(2.dp))
-                        )
-                    } else {
-                        Spacer(Modifier.height(3.dp))
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(text = username, color = Black, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        DifficultyCapsule(dificultad, colorDif)
+                        Text("·", color = Gray, fontSize = 11.sp)
+                        Text(text = tematica, color = Gray, fontSize = 11.sp)
                     }
                 }
             }
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = "$puntuacion pts",
+                    color = colorDif,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp
+                )
+                Text(text = "${tiempoRestante}s restantes", color = Gray, fontSize = 11.sp)
+            }
         }
-        HorizontalDivider(color = Border)
 
-        // Lista ranking
+        // Tabs tipo píldora
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            tabs.forEachIndexed { index, titulo ->
+                val sel = vm.tabSeleccionado == index
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .background(
+                            if (sel) coloresTab[index] else Color.Transparent,
+                            RoundedCornerShape(20.dp)
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = coloresTab[index],
+                            shape = RoundedCornerShape(20.dp)
+                        )
+                        .clickable { vm.seleccionarTab(index) }
+                        .padding(vertical = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = titulo,
+                        color = if (sel) White else coloresTab[index],
+                        fontWeight = if (sel) FontWeight.Bold else FontWeight.SemiBold,
+                        fontSize = 13.sp
+                    )
+                }
+            }
+        }
+
+        // Lista de ranking
         when {
             vm.cargando -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                         CircularProgressIndicator(color = Blue, strokeWidth = 3.dp)
                         Text("Cargando ranking...", color = Gray, fontSize = 13.sp)
                     }
@@ -234,9 +230,9 @@ private fun DifficultyCapsule(dificultad: String, color: Color) {
         modifier = Modifier
             .background(color.copy(alpha = 0.1f), RoundedCornerShape(20.dp))
             .border(1.dp, color.copy(alpha = 0.4f), RoundedCornerShape(20.dp))
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .padding(horizontal = 7.dp, vertical = 2.dp)
     ) {
-        Text(text = dificultad, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(text = dificultad, color = color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -244,8 +240,12 @@ private fun DifficultyCapsule(dificultad: String, color: Color) {
 private fun RankingLista(lista: List<RankingEntity>, colorAccent: Color, username: String) {
     if (lista.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Text("Sin puntuaciones aún", color = Gray, fontSize = 15.sp)
+                Text("Sé el primero en jugar", color = Border, fontSize = 12.sp)
             }
         }
         return
@@ -253,8 +253,8 @@ private fun RankingLista(lista: List<RankingEntity>, colorAccent: Color, usernam
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         itemsIndexed(lista) { index, entry ->
             RankingItem(
@@ -275,27 +275,36 @@ private fun RankingItem(posicion: Int, entry: RankingEntity, colorAccent: Color,
         3    -> ColorBronce
         else -> Gray
     }
+    val bgColor = when {
+        esTuEntrada -> BlueLight
+        posicion == 1 -> Color(0xFFFFFBEB)
+        posicion == 2 -> Color(0xFFF8FAFC)
+        posicion == 3 -> Color(0xFFFFF7ED)
+        else -> White
+    }
+    val borderColor = when {
+        esTuEntrada -> BlueSoft
+        posicion <= 3 -> posicionColor.copy(alpha = 0.35f)
+        else -> Border
+    }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                if (esTuEntrada) BlueLight else White,
-                RoundedCornerShape(12.dp)
-            )
+            .background(bgColor, RoundedCornerShape(12.dp))
             .border(
-                width = if (esTuEntrada) 1.5.dp else 1.dp,
-                color = if (esTuEntrada) BlueSoft else Border,
+                width = if (esTuEntrada || posicion <= 3) 1.5.dp else 1.dp,
+                color = borderColor,
                 shape = RoundedCornerShape(12.dp)
             )
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // Posición
         Box(
             modifier = Modifier
-                .size(32.dp)
+                .size(if (posicion <= 3) 34.dp else 28.dp)
                 .background(posicionColor.copy(alpha = 0.15f), CircleShape)
                 .border(1.5.dp, posicionColor.copy(alpha = 0.6f), CircleShape),
             contentAlignment = Alignment.Center
@@ -303,13 +312,16 @@ private fun RankingItem(posicion: Int, entry: RankingEntity, colorAccent: Color,
             Text(
                 text = "$posicion",
                 color = posicionColor,
-                fontSize = 13.sp,
+                fontSize = if (posicion <= 3) 13.sp else 11.sp,
                 fontWeight = FontWeight.Bold
             )
         }
 
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Text(
                     text = entry.username,
                     color = Black,
@@ -330,8 +342,13 @@ private fun RankingItem(posicion: Int, entry: RankingEntity, colorAccent: Color,
         }
 
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = "${entry.puntuacion} pts", color = colorAccent, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text(text = "${entry.tiempoRestante}s", color = Gray, fontSize = 11.sp)
+            Text(
+                text = "${entry.puntuacion} pts",
+                color = colorAccent,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp
+            )
+            Text(text = "${entry.tiempoRestante}s", color = Gray, fontSize = 10.sp)
         }
     }
 }

@@ -6,12 +6,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.DropdownMenu
@@ -55,6 +55,7 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String, username: 
     ) {
         Column(
             modifier = Modifier
+                .widthIn(max = 480.dp)
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -96,7 +97,7 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String, username: 
                             color = Black,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium,
-                            textAlign = TextAlign.Start
+                            textAlign = TextAlign.Center
                         ),
                         cursorBrush = SolidColor(Blue),
                         modifier = Modifier
@@ -105,9 +106,18 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String, username: 
                             .border(1.5.dp, if (vm.username.isNotEmpty()) BlueSoft else Border, RoundedCornerShape(10.dp))
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         decorationBox = { inner ->
-                            Box {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
                                 if (vm.username.isEmpty()) {
-                                    Text("Ej: William", color = Border, fontSize = 15.sp)
+                                    Text(
+                                        text = "Ej: William",
+                                        color = Border,
+                                        fontSize = 15.sp,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
                                 }
                                 inner()
                             }
@@ -156,7 +166,7 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String, username: 
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Jugar  →",
+                    text = "Jugar",
                     color = White,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
@@ -188,18 +198,23 @@ private fun GameSelector(
     var expanded by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxWidth()) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Bg, RoundedCornerShape(10.dp))
                 .border(1.5.dp, BlueSoft, RoundedCornerShape(10.dp))
                 .clickable { expanded = true }
                 .padding(horizontal = 14.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            contentAlignment = Alignment.Center
         ) {
-            Text(text = seleccionActual, color = Black, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            Text(text = if (expanded) "▲" else "▼", color = BlueSoft, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(
+                text = seleccionActual,
+                color = Black,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
 
         DropdownMenu(

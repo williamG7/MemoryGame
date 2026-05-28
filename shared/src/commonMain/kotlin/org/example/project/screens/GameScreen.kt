@@ -52,7 +52,7 @@ import org.example.project.viewModel.GameViewModel
 import org.jetbrains.compose.resources.painterResource
 
 private const val COLS    = 4
-private const val SPACING = 6
+private const val SPACING = 8
 
 private val Blue      = Color(0xFF1D4ED8)
 private val BlueSoft  = Color(0xFF3B82F6)
@@ -164,7 +164,7 @@ fun GameScreen(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 8.dp, vertical = 8.dp)
+                .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
             val cardWidth  = (maxWidth  - spacing * (COLS - 1)) / COLS
             val cardHeight = (maxHeight - spacing * (rows  - 1)) / rows

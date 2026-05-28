@@ -2,40 +2,59 @@ package org.example.project.data.repository
 
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import org.example.project.data.model.RankingEntity
 import org.example.project.data.network.MySupabaseClient
 import org.example.project.domain.repository.RankingRepository
 
+// DTO sin created_at para evitar conflictos con el DEFAULT de Supabase
+@Serializable
+private data class RankingInsert(
+    val username: String,
+    val puntuacion: Int,
+    val dificultad: String,
+    val tematica: String,
+    @SerialName("tiempo_restante")
+    val tiempoRestante: Int
+)
+
 class RankingRepositoryImpl : RankingRepository {
 
     override suspend fun guardarPuntuacion(ranking: RankingEntity) {
-        try {
-            val client = MySupabaseClient.instance.client
-            val existing = client.postgrest["topUsers"]
-                .select {
+        val client = MySupabaseClient.instance.client
+
+        val existing = client.postgrest["topUsers"]
+            .select {
+                filter {
+                    eq("username", ranking.username)
+                    eq("dificultad", ranking.dificultad)
+                }
+                limit(1)
+            }.decodeList<RankingEntity>()
+
+        val insertar = RankingInsert(
+            username = ranking.username,
+            puntuacion = ranking.puntuacion,
+            dificultad = ranking.dificultad,
+            tematica = ranking.tematica,
+            tiempoRestante = ranking.tiempoRestante
+        )
+
+        when {
+            existing.isEmpty() -> {
+                client.postgrest["topUsers"].insert(insertar)
+            }
+            ranking.puntuacion > existing[0].puntuacion -> {
+                client.postgrest["topUsers"].delete {
                     filter {
                         eq("username", ranking.username)
                         eq("dificultad", ranking.dificultad)
                     }
-                    limit(1)
-                }.decodeList<RankingEntity>()
-
-            when {
-                existing.isEmpty() -> {
-                    client.postgrest["topUsers"].insert(ranking)
                 }
-                ranking.puntuacion > existing[0].puntuacion -> {
-                    client.postgrest["topUsers"].delete {
-                        filter {
-                            eq("username", ranking.username)
-                            eq("dificultad", ranking.dificultad)
-                        }
-                    }
-                    client.postgrest["topUsers"].insert(ranking)
-                }
+                client.postgrest["topUsers"].insert(insertar)
             }
-        } catch (e: Exception) {
-            println("Error al guardar puntuación: ${e.message}")
+            // Si el puntaje nuevo es menor o igual, no se actualiza
         }
     }
 
