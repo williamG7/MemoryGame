@@ -1,137 +1,139 @@
-# MemoryGame — Kotlin Multiplatform
+# MemoryGame
 
-Juego de memoria de cartas multiplataforma desarrollado con **Kotlin Multiplatform** y **Compose Multiplatform**, compatible con Android, Desktop (JVM) y Web (Wasm/JS).
+Una aplicación de memoria de cartas multiplataforma desarrollada en Kotlin con Compose Multiplatform, compatible con Android, Desktop y Web.
 
----
+## Descripción
 
-## Mecánica del juego
+MemoryGame es un juego de cartas clásico en el que el jugador debe encontrar todas las parejas del tablero antes de que se acabe el tiempo. Las cartas están boca abajo y se voltean de dos en dos — si coinciden, permanecen descubiertas; si no, se voltean de nuevo.
 
-Encuentra todas las parejas de cartas antes de que se acabe el tiempo. Las cartas están boca abajo en el tablero. Voltea dos cartas — si son pareja se quedan boca arriba. Si no coinciden, se voltean de nuevo. El juego termina cuando encuentras todas las parejas o se agota el tiempo.
+La app ofrece tres niveles de dificultad y tres temáticas distintas, cargando las imágenes de las cartas en tiempo real desde APIs públicas. Al finalizar cada partida, la puntuación se guarda en un ranking global en Supabase, donde cada jugador conserva únicamente su mejor resultado por dificultad.
 
-### Niveles de dificultad
+## Características
 
-| Dificultad | Tablero | Cartas | Parejas | Tiempo | Multiplicador |
-|------------|---------|--------|---------|--------|---------------|
-| Fácil      | 4 × 4   | 16     | 8       | 60 s   | × 1           |
-| Normal     | 4 × 5   | 20     | 10      | 45 s   | × 2           |
-| Difícil    | 7 × 4   | 28     | 14      | 30 s   | × 3           |
+- UI adaptativa construida con Compose Multiplatform y Material 3
+- Tres niveles de dificultad: Fácil (8 parejas), Normal (10 parejas) y Difícil (14 parejas)
+- Tres temáticas: Pokémon, Dragon Ball y Rick & Morty, con imágenes cargadas desde APIs públicas
+- Animación de volteo de cartas con flip 3D
+- Tablero adaptativo que se ajusta al tamaño de pantalla sin necesidad de scroll
+- Barra de tiempo con indicador de color (verde / amarillo / rojo) según el tiempo restante
+- Sistema de puntuación con multiplicador por dificultad y bonus de tiempo
+- Ranking global en Supabase con Top 10 por dificultad
+- Solo se guarda la mejor puntuación por jugador y dificultad
+- Al terminar, el ranking se abre directamente en la pestaña de la dificultad jugada
+- Diseño responsive centrado para pantallas web anchas
+- Navegación simplificada con Navigation3
 
-> En Difícil el tablero usa 7 columnas × 4 filas para que todas las cartas quepan en pantalla sin hacer scroll.
+## Tecnologías y librerías
 
-### Fórmula de puntuación
+### Core
+- Kotlin Multiplatform (KMP)
+- Compose Multiplatform
+- Material Design 3
 
-```
-puntuación = (parejas_encontradas × 100 + tiempo_restante × 10) × multiplicador
-```
+### Arquitectura y ciclo de vida
+- ViewModel (AndroidX Lifecycle)
+- Kotlin Coroutines
+- Compose State
 
-### Temáticas disponibles
+### Backend y datos
+- Supabase Postgrest (ranking)
+- Ktor Client (llamadas a APIs)
+- kotlinx.serialization
 
-| Temática     | API utilizada                                     |
-|--------------|---------------------------------------------------|
-| Pokémon      | [PokéAPI](https://pokeapi.co)                     |
-| Dragon Ball  | [Dragon Ball API](https://dragonball-api.com)     |
-| Rick & Morty | [Rick and Morty API](https://rickandmortyapi.com) |
+### UI y recursos
+- Coil 3 (carga de imágenes KMP)
+- Navigation3 (androidx.navigation3)
+- Compose Resources (imágenes locales)
 
----
+### Logging
+- Napier
 
-## Pantallas
+## Requisitos
 
-- **HomeScreen** — Introduce tu nombre, elige dificultad y temática, y comienza la partida.
-- **GameScreen** — Tablero adaptativo con header de información (temática, dificultad, parejas y timer), animación de volteo de cartas y fondo temático en el reverso.
-- **ResultScreen** — Resumen de tu partida y tabla de ranking global con pestañas por dificultad. El tab se abre automáticamente en la dificultad que acabas de jugar.
+- Android SDK mínimo: API 24 (Android 7.0)
+- Compile SDK: 36
+- Target SDK: 36
+- JVM Target: 11
 
----
+## Instalación
 
-## Sistema de ranking
+Clona el repositorio:
 
-El ranking guarda **una única entrada por jugador por dificultad** (la mejor puntuación):
-
-- Si juegas y superas tu récord anterior → se actualiza automáticamente.
-- Si no lo superas → se conserva el récord anterior.
-- Cada dificultad tiene su propia tabla de clasificación (Top 10).
-- El desempate se resuelve por tiempo restante.
-
-```
-William · Fácil   → 200 pts  (primera partida, se inserta)
-William · Fácil   → 150 pts  (peor resultado, no se actualiza)
-William · Fácil   → 1080 pts (mejor resultado, se actualiza ✓)
-William · Difícil → 500 pts  (dificultad distinta, registro independiente)
-```
-
----
-
-## Arquitectura
-
-El proyecto sigue el patrón **MVVM** con separación clara de responsabilidades:
-
-```
-shared/
-├── data/
-│   ├── model/          # DTOs de APIs y entidades de Supabase
-│   ├── mapper/         # Conversión API response → modelo de dominio
-│   ├── network/        # Cliente Ktor y cliente Supabase
-│   └── repository/     # Implementaciones de repositorios
-├── domain/
-│   ├── model/          # Modelos de dominio (Carta)
-│   ├── repository/     # Interfaces de repositorios
-│   └── usecase/        # Casos de uso (lógica de negocio)
-├── navigation/         # Rutas (Navigation3) y NavigationWrapper
-├── screens/            # Pantallas Composable (Home, Game, Result)
-└── viewModel/          # HomeViewModel, GameViewModel, ResultViewModel
+```bash
+git clone <url-del-repositorio>
+cd MemoryGame
 ```
 
-### Navegación
+Crea el archivo `local.properties` en la raíz del proyecto con tus credenciales de Supabase:
 
-Las rutas están simplificadas para no pasar datos redundantes:
-
-```kotlin
-sealed class Route : NavKey {
-    data object Home   : Route()
-    data object Game   : Route()  // sin parámetros — lee del HomeViewModel
-    data class  Result(val puntuacion: Int, val tiempoRestante: Int) : Route()
-}
+```properties
+SUPABASE_URL=https://tu-proyecto.supabase.co
+SUPABASE_KEY=tu-anon-key
 ```
 
-El `HomeViewModel` vive al nivel del `NavigationWrapper` y es compartido por todas las pantallas, evitando duplicar `username`, `dificultad` y `tematica` en las rutas.
+Sincroniza Gradle y ejecuta en la plataforma deseada.
 
----
-
-## Stack tecnológico
-
-| Capa              | Tecnología                               | Versión       |
-|-------------------|------------------------------------------|---------------|
-| Lenguaje          | Kotlin Multiplatform                     | 2.3.21        |
-| UI                | Compose Multiplatform                    | 1.11.0        |
-| Componentes UI    | Material 3                               | 1.11.0-alpha  |
-| Navegación        | Navigation3 (multiplataforma)            | 1.0.0-alpha06 |
-| ViewModel         | AndroidX Lifecycle ViewModel Compose     | 2.11.0-beta   |
-| Red               | Ktor Client                              | 3.1.3         |
-| Carga de imágenes | Coil 3 (KMP)                             | 3.0.4         |
-| Base de datos     | Supabase (Postgrest)                     | 3.1.4         |
-| Serialización     | kotlinx.serialization                    | 1.10.0        |
-| Logging           | Napier                                   | 2.7.1         |
-| Android SDK       | compileSdk 36 · minSdk 24 · targetSdk 36 | —             |
-| Sistema de build  | Gradle (version catalog)                 | 9.1.0         |
-
----
-
-## Módulos del proyecto
+## Estructura del proyecto
 
 ```
 MemoryGame/
-├── androidApp/     # Punto de entrada Android (Activity + inicialización Supabase)
-├── desktopApp/     # Punto de entrada Desktop (JVM)
-├── webApp/         # Punto de entrada Web (Wasm/JS)
-└── shared/         # Todo el código KMP compartido (UI, lógica, datos)
+├── androidApp/         # Punto de entrada Android
+├── desktopApp/         # Punto de entrada Desktop (JVM)
+├── webApp/             # Punto de entrada Web (Wasm/JS)
+└── shared/             # Código KMP compartido
+    ├── data/
+    │   ├── model/      # DTOs de APIs y entidades de Supabase
+    │   ├── mapper/     # Conversión API response → dominio
+    │   ├── network/    # Clientes Ktor y Supabase
+    │   └── repository/ # Implementaciones de repositorios
+    ├── domain/
+    │   ├── model/      # Modelos de dominio
+    │   ├── repository/ # Interfaces de repositorios
+    │   └── usecase/    # Casos de uso
+    ├── navigation/     # Rutas y NavigationWrapper
+    ├── screens/        # Pantallas Composable
+    └── viewModel/      # HomeViewModel, GameViewModel, ResultViewModel
 ```
 
----
+## Arquitectura
+
+El proyecto sigue el patrón MVVM con separación clara de capas:
+
+- **Model**: Entidades de Supabase, respuestas de APIs, mappers y modelos de dominio
+- **View**: Pantallas y componentes construidos con Composables
+- **ViewModel**: Lógica de presentación y gestión de estado con Compose State
+
+## Uso
+
+1. Abre la aplicación e introduce tu nombre en el campo de texto.
+2. Selecciona la dificultad: Fácil, Normal o Difícil.
+3. Selecciona la temática: Pokémon, Dragon Ball o Rick & Morty.
+4. Pulsa **Jugar** para iniciar la partida.
+5. Voltea las cartas de dos en dos intentando encontrar las parejas.
+6. Cuando termines (o se acabe el tiempo), verás tu puntuación y el ranking global.
+7. El ranking se abre automáticamente en la pestaña de la dificultad que jugaste.
+8. Pulsa **Volver al inicio** para jugar de nuevo.
+
+## Ejecutar por plataforma
+
+**Android:**
+```bash
+./gradlew :androidApp:assembleDebug
+```
+
+**Desktop:**
+```bash
+./gradlew :desktopApp:run
+```
+
+**Web:**
+```bash
+./gradlew :webApp:wasmJsBrowserRun
+```
 
 ## Configuración de Supabase
 
-El sistema de ranking utiliza una tabla `topUsers` en Supabase con Row Level Security (RLS).
-
-### Esquema de la tabla
+Crea la siguiente tabla en tu proyecto de Supabase:
 
 ```sql
 create table "topUsers" (
@@ -145,71 +147,19 @@ create table "topUsers" (
 );
 ```
 
-### Políticas RLS necesarias (rol anon)
+Activa las siguientes políticas RLS para el rol `anon`:
 
 ```sql
--- SELECT: leer el ranking
 create policy "allow public select" on "topUsers"
   for select to anon using (true);
 
--- INSERT: guardar nueva puntuación
 create policy "allow public insert" on "topUsers"
   for insert to anon with check (true);
 
--- DELETE: eliminar puntuación antigua al superarla
 create policy "allow public delete" on "topUsers"
   for delete to anon using (true);
 ```
 
----
+## Autor
 
-## Instalación y configuración
-
-### 1. Clonar el repositorio
-
-```bash
-git clone <url-del-repositorio>
-cd MemoryGame
-```
-
-### 2. Configurar local.properties
-
-Copia la plantilla y rellena tus credenciales:
-
-```bash
-cp local.properties.template local.properties
-```
-
-Edita `local.properties` con la URL y la clave anon de tu proyecto Supabase (disponibles en **Supabase Dashboard → Project Settings → API**).
-
-### 3. Ejecutar en Android
-
-Abre el proyecto en **Android Studio** y ejecuta la configuración `:androidApp`, o desde terminal:
-
-```bash
-./gradlew :androidApp:assembleDebug
-```
-
-### 4. Ejecutar en Desktop
-
-```bash
-./gradlew :desktopApp:run
-```
-
-### 5. Ejecutar en Web
-
-```bash
-./gradlew :webApp:wasmJsBrowserRun
-```
-
----
-
-## Archivos a excluir del control de versiones
-
-Asegúrate de que estos archivos **nunca se suban** al repositorio:
-
-```
-local.properties
-*.keystore
-google-services.json
-```
+williamG7
