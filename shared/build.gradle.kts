@@ -65,6 +65,9 @@ kotlin {
             implementation(libs.jetbrains.navigation3.ui)
             implementation(libs.kotlinx.serialization.core)
             implementation(libs.napier)
+            // images
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor)
             // supabase
             implementation("io.github.jan-tennert.supabase:postgrest-kt:3.1.4")
             implementation("io.ktor:ktor-client-core:3.1.3")
