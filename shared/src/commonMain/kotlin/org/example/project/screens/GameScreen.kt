@@ -11,12 +11,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -51,24 +52,25 @@ import org.example.project.domain.model.Carta
 import org.example.project.viewModel.GameViewModel
 import org.jetbrains.compose.resources.painterResource
 
-private const val COLS    = 4
 private const val SPACING = 8
-
-private val Blue      = Color(0xFF1D4ED8)
-private val BlueSoft  = Color(0xFF3B82F6)
-private val BlueLight = Color(0xFFEFF6FF)
-private val Black     = Color(0xFF0F172A)
-private val Gray      = Color(0xFF64748B)
-private val Border    = Color(0xFFCBD5E1)
-private val White     = Color.White
-private val Green     = Color(0xFF16A34A)
-private val GreenBg   = Color(0xFFDCFCE7)
+private val Blue         = Color(0xFF1D4ED8)
+private val BlueDark     = Color(0xFF1A3FA0)
+private val BlueSoft     = Color(0xFF3B82F6)
+private val BlueLight    = Color(0xFFEFF6FF)
+private val Black        = Color(0xFF0F172A)
+private val Gray         = Color(0xFF64748B)
+private val Border       = Color(0xFFCBD5E1)
+private val White        = Color.White
+private val Green        = Color(0xFF16A34A)
+private val GreenBg      = Color(0xFFDCFCE7)
+private val ColorFacil   = Color(0xFF16A34A)
+private val ColorNormal  = Color(0xFFD97706)
+private val ColorDificil = Color(0xFFDC2626)
 
 @Composable
 fun GameScreen(
     dificultad: String,
     tematica: String,
-    username: String,
     navigateToResult: (puntuacion: Int, tiempoRestante: Int) -> Unit
 ) {
     val vm: GameViewModel = viewModel { GameViewModel(dificultad, tematica) }
@@ -84,71 +86,95 @@ fun GameScreen(
             .fillMaxSize()
             .background(BlueLight)
     ) {
-        // Barra superior azul
-        Column(
+        // Header con gradiente
+        val colorDif = when (dificultad) {
+            "Normal"  -> ColorNormal
+            "Dificil" -> ColorDificil
+            else      -> ColorFacil
+        }
+        val progreso = (vm.tiempoRestante.toFloat() / vm.tiempoInicial.toFloat()).coerceIn(0f, 1f)
+        val colorBarra = when {
+            progreso > 0.5f  -> Color(0xFF4ADE80)
+            progreso > 0.25f -> Color(0xFFFBBF24)
+            else             -> Color(0xFFF87171)
+        }
+
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Blue)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .background(Brush.verticalGradient(listOf(BlueDark, Blue)))
+                .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                // Info izquierda
-                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(text = tematica, color = White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text(text = dificultad, color = White.copy(alpha = 0.6f), fontSize = 12.sp)
-                }
-                // Contador parejas
-                Box(
-                    modifier = Modifier
-                        .background(White.copy(alpha = 0.15f), RoundedCornerShape(20.dp))
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Fila superior: temática | badge dificultad + contador
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "${vm.parejasEncontradas} / ${vm.numParejas}",
+                        text = tematica,
                         color = White,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
+                        fontSize = 17.sp
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .background(colorDif.copy(alpha = 0.2f), RoundedCornerShape(20.dp))
+                                .border(1.dp, colorDif.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
+                                .padding(horizontal = 10.dp, vertical = 3.dp)
+                        ) {
+                            Text(
+                                text = dificultad,
+                                color = colorDif,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Text(
+                            text = "${vm.parejasEncontradas} / ${vm.numParejas}",
+                            color = White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        )
+                    }
+                }
+                // Fila inferior: barra de tiempo + segundos
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    LinearProgressIndicator(
+                        progress = { progreso },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        color = colorBarra,
+                        trackColor = White.copy(alpha = 0.2f),
+                        strokeCap = StrokeCap.Round
+                    )
+                    Text(
+                        text = "${vm.tiempoRestante}s",
+                        color = colorBarra,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        modifier = Modifier.widthIn(min = 32.dp)
                     )
                 }
             }
-
-            Spacer(Modifier.height(12.dp))
-
-            // Tiempo
-            val progreso = (vm.tiempoRestante.toFloat() / vm.tiempoInicial.toFloat()).coerceIn(0f, 1f)
-            val colorBarra = when {
-                progreso > 0.5f  -> Color(0xFF4ADE80)
-                progreso > 0.25f -> Color(0xFFFBBF24)
-                else             -> Color(0xFFF87171)
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(text = "Tiempo", color = White.copy(alpha = 0.7f), fontSize = 11.sp)
-                Text(text = "${vm.tiempoRestante}s", color = colorBarra, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            }
-            Spacer(Modifier.height(6.dp))
-            LinearProgressIndicator(
-                progress = { progreso },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(7.dp)
-                    .clip(RoundedCornerShape(4.dp)),
-                color = colorBarra,
-                trackColor = White.copy(alpha = 0.2f),
-                strokeCap = StrokeCap.Round
-            )
         }
 
         if (vm.isLoading) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircularProgressIndicator(color = Blue, strokeWidth = 3.dp)
                     Text("Cargando cartas...", color = Gray, fontSize = 13.sp)
@@ -157,21 +183,26 @@ fun GameScreen(
             return@Column
         }
 
-        // Grid
-        val rows    = (vm.numParejas * 2) / COLS
+        // Grid — columnas dinámicas para mantener ~4 filas en cualquier dificultad
+        val cols    = when (dificultad) { "Dificil" -> 7; else -> 4 }
+        val rows    = (vm.numParejas * 2) / cols
         val spacing = SPACING.dp
 
+        // weight(1f) garantiza maxHeight acotado en web (Column da altura infinita con fillMaxSize)
         BoxWithConstraints(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 4.dp)
         ) {
-            val cardWidth  = (maxWidth  - spacing * (COLS - 1)) / COLS
-            val cardHeight = (maxHeight - spacing * (rows  - 1)) / rows
+            val cardWidth   = (maxWidth  - spacing * (cols - 1)) / cols
+            val heightBased = (maxHeight - spacing * (rows - 1)) / rows
+            val cardHeight  = minOf(heightBased, cardWidth * 1.4f)
+            val gridHeight  = cardHeight * rows + spacing * (rows - 1)
 
             LazyVerticalGrid(
-                columns = GridCells.Fixed(COLS),
-                modifier = Modifier.fillMaxSize(),
+                columns = GridCells.Fixed(cols),
+                modifier = Modifier.fillMaxWidth().height(gridHeight),
                 verticalArrangement = Arrangement.spacedBy(spacing),
                 horizontalArrangement = Arrangement.spacedBy(spacing),
                 userScrollEnabled = false

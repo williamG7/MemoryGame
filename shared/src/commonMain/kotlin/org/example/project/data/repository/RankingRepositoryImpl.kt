@@ -8,7 +8,6 @@ import org.example.project.data.model.RankingEntity
 import org.example.project.data.network.MySupabaseClient
 import org.example.project.domain.repository.RankingRepository
 
-// DTO sin created_at para evitar conflictos con el DEFAULT de Supabase
 @Serializable
 private data class RankingInsert(
     val username: String,

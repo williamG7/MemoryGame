@@ -32,7 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.project.viewModel.HomeViewModel
 
 private val Bg      = Color(0xFFF0F4FF)
@@ -44,9 +43,10 @@ private val Border  = Color(0xFFCBD5E1)
 private val White   = Color.White
 
 @Composable
-fun HomeScreen(navigateToGame: (dificultad: String, tematica: String, username: String) -> Unit) {
-    val vm: HomeViewModel = viewModel { HomeViewModel() }
-
+fun HomeScreen(
+    homeVm: HomeViewModel,
+    navigateToGame: () -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -69,14 +69,7 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String, username: 
                 Text("Memory Game", color = White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             }
 
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = "Desafía tu memoria",
-                color = Gray,
-                fontSize = 14.sp
-            )
-
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(24.dp))
 
             // Tarjeta formulario
             Column(
@@ -90,8 +83,8 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String, username: 
                 // Nombre
                 FormField(label = "Tu nombre") {
                     BasicTextField(
-                        value = vm.username,
-                        onValueChange = { vm.cambiarUsername(it) },
+                        value = homeVm.username,
+                        onValueChange = { homeVm.cambiarUsername(it) },
                         singleLine = true,
                         textStyle = TextStyle(
                             color = Black,
@@ -103,14 +96,18 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String, username: 
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(Bg, RoundedCornerShape(10.dp))
-                            .border(1.5.dp, if (vm.username.isNotEmpty()) BlueSoft else Border, RoundedCornerShape(10.dp))
+                            .border(
+                                1.5.dp,
+                                if (homeVm.username.isNotEmpty()) BlueSoft else Border,
+                                RoundedCornerShape(10.dp)
+                            )
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         decorationBox = { inner ->
                             Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                if (vm.username.isEmpty()) {
+                                if (homeVm.username.isEmpty()) {
                                     Text(
                                         text = "Ej: William",
                                         color = Border,
@@ -131,8 +128,8 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String, username: 
                 FormField(label = "Dificultad") {
                     GameSelector(
                         opciones = listOf("Facil", "Normal", "Dificil"),
-                        seleccionActual = vm.dificultad,
-                        onSeleccionCambiada = { vm.cambiarDificultad(it) }
+                        seleccionActual = homeVm.dificultad,
+                        onSeleccionCambiada = { homeVm.cambiarDificultad(it) }
                     )
                 }
 
@@ -142,8 +139,8 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String, username: 
                 FormField(label = "Temática") {
                     GameSelector(
                         opciones = listOf("Pokemon", "DragonBall", "RickAndMorty"),
-                        seleccionActual = vm.tematica,
-                        onSeleccionCambiada = { vm.cambiarTematica(it) }
+                        seleccionActual = homeVm.tematica,
+                        onSeleccionCambiada = { homeVm.cambiarTematica(it) }
                     )
                 }
             }
@@ -151,7 +148,7 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String, username: 
             Spacer(Modifier.height(24.dp))
 
             // Botón jugar
-            val habilitado = vm.formularioValido()
+            val habilitado = homeVm.formularioValido()
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -160,9 +157,7 @@ fun HomeScreen(navigateToGame: (dificultad: String, tematica: String, username: 
                         color = if (habilitado) Blue else Border,
                         shape = RoundedCornerShape(14.dp)
                     )
-                    .clickable(enabled = habilitado) {
-                        navigateToGame(vm.dificultad, vm.tematica, vm.username)
-                    },
+                    .clickable(enabled = habilitado) { navigateToGame() },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -220,9 +215,7 @@ private fun GameSelector(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .background(White)
+            modifier = Modifier.background(White)
         ) {
             opciones.forEach { opcion ->
                 DropdownMenuItem(

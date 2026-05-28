@@ -24,7 +24,9 @@ class ResultViewModel(
     private val guardarPuntuacion = GuardarPuntuacionUseCase(repository)
     private val obtenerRanking = ObtenerRankingUseCase(repository)
 
-    var tabSeleccionado by mutableStateOf(0)
+    var tabSeleccionado by mutableStateOf(
+        when (dificultad) { "Normal" -> 1; "Dificil" -> 2; else -> 0 }
+    )
         private set
 
     var rankingFacil by mutableStateOf<List<RankingEntity>>(emptyList())

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -69,10 +70,14 @@ fun ResultScreen(
         else     -> ColorDificil
     }
 
+    Box(
+        modifier = Modifier.fillMaxSize().background(BgPage),
+        contentAlignment = Alignment.TopCenter
+    ) {
     Column(
         modifier = Modifier
+            .widthIn(max = 700.dp)
             .fillMaxSize()
-            .background(BgPage)
     ) {
         // Barra superior con gradiente
         Box(
@@ -222,6 +227,7 @@ fun ResultScreen(
             }
         }
     }
+    } // Box centrador
 }
 
 @Composable
