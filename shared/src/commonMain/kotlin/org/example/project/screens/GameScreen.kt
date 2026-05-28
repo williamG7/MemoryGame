@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +32,9 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -48,8 +51,18 @@ import org.example.project.domain.model.Carta
 import org.example.project.viewModel.GameViewModel
 import org.jetbrains.compose.resources.painterResource
 
-private const val COLS = 4
+private const val COLS    = 4
 private const val SPACING = 6
+
+private val Blue      = Color(0xFF1D4ED8)
+private val BlueSoft  = Color(0xFF3B82F6)
+private val BlueLight = Color(0xFFEFF6FF)
+private val Black     = Color(0xFF0F172A)
+private val Gray      = Color(0xFF64748B)
+private val Border    = Color(0xFFCBD5E1)
+private val White     = Color.White
+private val Green     = Color(0xFF16A34A)
+private val GreenBg   = Color(0xFFDCFCE7)
 
 @Composable
 fun GameScreen(
@@ -69,63 +82,89 @@ fun GameScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF1A1A2E))
+            .background(BlueLight)
     ) {
-        // Header
-        Row(
+        // Barra superior azul
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.Black)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .background(Blue)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
-            Text(text = tematica, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Text(text = "${vm.parejasEncontradas} / ${vm.numParejas}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Text(text = dificultad, color = Color.Gray, fontSize = 14.sp)
-        }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                // Info izquierda
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(text = tematica, color = White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(text = dificultad, color = White.copy(alpha = 0.6f), fontSize = 12.sp)
+                }
+                // Contador parejas
+                Box(
+                    modifier = Modifier
+                        .background(White.copy(alpha = 0.15f), RoundedCornerShape(20.dp))
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        text = "${vm.parejasEncontradas} / ${vm.numParejas}",
+                        color = White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                }
+            }
 
-        // Barra de progreso del tiempo
-        val progreso = (vm.tiempoRestante.toFloat() / vm.tiempoInicial.toFloat()).coerceIn(0f, 1f)
-        val colorBarra = when {
-            progreso > 0.5f  -> Color(0xFF4CAF50)
-            progreso > 0.25f -> Color(0xFFFF9800)
-            else             -> Color(0xFFF44336)
-        }
+            Spacer(Modifier.height(12.dp))
 
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            // Tiempo
+            val progreso = (vm.tiempoRestante.toFloat() / vm.tiempoInicial.toFloat()).coerceIn(0f, 1f)
+            val colorBarra = when {
+                progreso > 0.5f  -> Color(0xFF4ADE80)
+                progreso > 0.25f -> Color(0xFFFBBF24)
+                else             -> Color(0xFFF87171)
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Tiempo", color = Color.LightGray, fontSize = 12.sp)
-                Text(text = "${vm.tiempoRestante}s", color = colorBarra, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(text = "Tiempo", color = White.copy(alpha = 0.7f), fontSize = 11.sp)
+                Text(text = "${vm.tiempoRestante}s", color = colorBarra, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(6.dp))
             LinearProgressIndicator(
                 progress = { progreso },
-                modifier = Modifier.fillMaxWidth().height(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(7.dp)
+                    .clip(RoundedCornerShape(4.dp)),
                 color = colorBarra,
-                trackColor = Color(0xFF2C2C2C)
+                trackColor = White.copy(alpha = 0.2f),
+                strokeCap = StrokeCap.Round
             )
         }
 
         if (vm.isLoading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Color.White)
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CircularProgressIndicator(color = Blue, strokeWidth = 3.dp)
+                    Text("Cargando cartas...", color = Gray, fontSize = 13.sp)
+                }
             }
             return@Column
         }
 
-        // Grid que ocupa el resto de la pantalla sin scroll
-        val rows = (vm.numParejas * 2) / COLS
+        // Grid
+        val rows    = (vm.numParejas * 2) / COLS
         val spacing = SPACING.dp
 
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 8.dp, vertical = 4.dp)
+                .padding(horizontal = 8.dp, vertical = 8.dp)
         ) {
             val cardWidth  = (maxWidth  - spacing * (COLS - 1)) / COLS
             val cardHeight = (maxHeight - spacing * (rows  - 1)) / rows
@@ -181,9 +220,14 @@ private fun CartaItem(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer { rotationY = 180f }
-                    .background(
-                        color = if (carta.isMatched) Color(0xFF1B5E20) else Color(0xFF0D47A1),
+                    .border(
+                        width = if (carta.isMatched) 2.dp else 1.dp,
+                        color = if (carta.isMatched) Green else Border,
                         shape = RoundedCornerShape(8.dp)
+                    )
+                    .background(
+                        if (carta.isMatched) GreenBg else White,
+                        RoundedCornerShape(8.dp)
                     )
             ) {
                 AsyncImage(
@@ -193,11 +237,15 @@ private fun CartaItem(
                     contentScale = ContentScale.Fit
                 )
                 if (carta.isMatched) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color(0x5500C853), RoundedCornerShape(8.dp))
-                    )
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
+                        Text(
+                            "+",
+                            color = Green,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(3.dp)
+                        )
+                    }
                 }
             }
         } else {
@@ -206,12 +254,19 @@ private fun CartaItem(
                 "RickAndMorty" -> Res.drawable.rickyMortyFondo
                 else           -> Res.drawable.pokemonFondo
             }
-            Image(
-                painter = painterResource(fondoReverso),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .border(1.dp, BlueSoft.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(8.dp))
+            ) {
+                Image(
+                    painter = painterResource(fondoReverso),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            }
         }
     }
 }
